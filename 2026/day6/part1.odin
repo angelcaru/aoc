@@ -17,18 +17,7 @@ main :: proc() {
     defer delete(conns)
 
     grid := common.make_grid_from_conns(conns)
-    
-    corners: [dynamic; 4]common.Light
-    for light in conns {
-        if len(conns[light]) == 2 {
-            if append(&corners, light) == 0 do panic("too many corners")
-        }
-    }
-    assert(len(corners) == 4)
-    slice.sort(corners[:]) // preemptively preventing an issue where i change the code slightly and a bug appears/disappears because the order of the corners changed
-    fmt.println("Corners:", corners)
-
-    common.grid_place(grid, conns, 0, 0, corners[0])
+    common.populate_grid(grid, conns)
 
     //common.grid_print(grid)
     center := grid.size / 2

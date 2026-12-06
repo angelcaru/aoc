@@ -46,22 +46,39 @@ main :: proc() {
         { 0,  1,
          -1,  0}
     }
-
-    rots: for rot, i in rotations {
-        trans := want[1] - rot*have[1]
-        irot := rotations[(len(rotations) - i) % len(rotations)]
-        assert(rot * irot == rotations[0])
-        for light in 1..=3 {
-            light := common.Light(light)
-            if irot*have[light] + trans != want[light] {
-                continue rots
-            }
-        }
-        fmt.println("Works:", trans, rot)
-
-        v2026 := grid_find(grid, 2026) or_else panic("not found")
-        ans := irot*v2026 + trans
-        fmt.printfln("Answer: {},{}", ans.x, ans.y)
+    flips: []matrix[2, 2]int = {
+        { 1,  0,
+          0,  1},
+        {-1,  0,
+          0,  1},
+        { 1,  0,
+          0, -1}
     }
+
+    for flip in flips {
+        rots: for rot, i in rotations {
+            irot := rotations[(len(rotations) - i) % len(rotations)]
+            assert(rot * irot == rotations[0])
+            mat  := rot*flip
+            imat := flip*irot
+            assert(mat * imat == rotations[0])
+
+            trans := want[1] - have[1]*mat
+            for light in 1..=2 {
+                light := common.Light(light)
+                if imat*have[light] + trans != want[light] {
+                    assert(light != 1)
+                    continue rots
+                }
+            }
+            fmt.println("Works:", trans, mat)
+
+            v2026 := grid_find(grid, 2026) or_else panic("not found")
+            ans := imat*v2026 + trans
+            fmt.printfln("Answer: {},{}", ans.x, ans.y)
+            return
+        }
+    }
+    fmt.println("nothing works :(((")
 }
 
